@@ -1,0 +1,62 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<style>
+    .product-container{
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+    }
+</style>
+
+    <div class="product-container">
+        <div>
+            <h1>{{product.name}}</h1>
+
+            <p>{{product.description}}</p>
+
+            <div class="comment-wrapper">
+                <h3>Reviews & Ratings</h3>
+                <hr>
+                {% for review in reviews %}
+                    <div>
+                        {% if request.user == review.user %}
+                        <a href="{% url 'delete-review' review.id%}">Delete</a>
+                        {% endif %}
+                        <small>@{{review.user}} <br> {{review.created_at|timesince}} ago</small>
+                        <p>{{review.review_text}}</p>
+                        <hr>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if request.user.is_authenticated %}
+            <div class="comment-form">
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    <input type="text" name="review_text" placeholder="Write Your Review Here..."/>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <h3>Participants</h3>
+            <hr>
+            {% for review in reviews %}
+                    <div>
+                        <h5> @{{review.user}} </h5>
+                    </div>
+            {% endfor %}
+        </div>
+    </div>
+<!-- <h1>{{ product.name }}</h1> -->
+<p>Average Rating: {{ product.average_rating }} / 5</p>
+<p>Total Reviews: {{ product.review_count }}</p>
+<!-- {% for review in product.reviews.all %}
+<p>Reviewer: {{ review.user.username }}</p>
+{% if not forloop.last %},{% endif %}
+{% endfor %} --> 
+<!-- Use the type of for loop above if the 'reviews' reverse relationship has not been
+explicitly called in the view. -->
+{% endblock content %}
